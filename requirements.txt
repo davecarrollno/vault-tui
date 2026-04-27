@@ -1,0 +1,4 @@
+hvac==2.3.0
+click>=8.1.7
+py-curses-editor==1.3.2
+python-dotenv==1.0.1

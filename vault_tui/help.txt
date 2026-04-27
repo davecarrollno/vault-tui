@@ -1,0 +1,142 @@
+vault-tui: Terminal UI for Vault Management
+
+       Scroll this help section with keyboard arrows, left arrow to exit help.
+
+       Vault-tui is a vault-cli replacement utility designed to allow for improved visibility and easier
+       management of common Vault tasks. Using vault-tui one may browse secrets, search for secrets, add
+       secrets, edit secrets, delete secrets or save secrets, among other tasks.
+
+       Usage:
+            Run docker compose run --rm vault-tui to start up the app from the repo location. As a helpful hint you
+            can add a .zshrc alias to launch it by typing vtui from any terminal like so:
+            # Vault-Tui shortcut
+            alias vtui='cd ~/<path to repos>/git/vault-tui; docker compose run --rm vault-tui'
+
+       Authentication:
+            Set your VAULT_ADDR and VAULT_TOKEN env variables and these will be read in at startup. If authenticated
+             Vault-Tui will store your token locally on your laptop to ease
+            re-use of the application. If the token expires you will be prompted to authenticate again. Each environment
+            will store the token separately so you can work with both several vault instances. For my use case I have an
+            OKTA fallback for authentication which may or may not apply to you depending upon your environment.
+
+       Configuration:
+            When you start vault-tui you will be presented with a run-time configuration screen where you can select
+            options using checkboxes. What you select will be saved for your next run for convenience so if you always
+            use a particular instance, prefer the red-on-black theme and only care about the secrets mount, you will have 
+            these pre-checked at the next startup so you can just hit enter to begin. You can add your instances to the
+            config.json file in the base directory.
+
+       Startup:
+            If enabled, Vault-Tui will start indexing threads behind the scenes to index your Vault secrets. This
+            enables the search functionality. If you prefer to not index and do not need search capability you can start
+            Vault-Tui with search disabled. Depending upon the mounts you selected to enable which are read from config.json
+            you will see mounts at the initial screen. You can hit the m key from any browse screen and
+            you will be returned to the mounts if you would like to switch to a different mount. If you enabled both mounts
+            and enabled search, indexing is performed on both mounts.
+
+       Interface:
+           The interface includes a header which has status information displayed including the current screen you are
+           working in, the environment you are using, the Vault role as defined by your group and policy and the
+           indexing status which will read one of:
+
+             *  Indexing - Vault is currently being indexed into memory for keyword searching.
+             *  Completed - Indexing has completed and search capability is ready.
+             *  Disabled - Vault Browse was started with --noindexing to avoid indexing and search is not available.
+
+          The footer contains hints to remind you of navigation, options to search, find help or quit. Most screens
+          support navigation by using arrow keys but there are reserved keys for specific tasks and these are noted
+          in the footer. For example:
+
+            * From most any screen hit the h key and this help documentation will be displayed. Hit the left arrow
+              to close it.
+
+            * When you are listing secrets there can sometimes be a long list and while it is scrollable it is nice
+              to be able to jump to a section alphabetically. In the list view if you hit the y key then hit the first
+              letter of a secret you want to jump to, you will be taken to the secrets beginning with that letter in
+              a localized fashion.
+
+            * You can hit the s key to bring up the search screen. There, if indexing was enabled and has completed
+              you can type a search string into the search box. A selectable list of results will appear.
+
+            * From a secret view screen you can hit the e key to bring up the editor and edit that specific secret.
+              You must enter valid json in the editor but you can add, change or delete sections as needed in the
+              secret in question.
+
+            * From view mode you can hit w to write or save a secret to your laptop for offline editing or backup.
+
+            * From the path where you want to add a new secret you can hit the a key to add that secret.
+
+            * From the path where you wish to delete a secret you can hit the d key and follow the directions.
+
+       Browse:
+           The interface makes browsing your mounts and exposing secrets very easy. Use your arrow keys to navigate.
+           The left arrow will take you back in history to the previous menu or return you to the last section. The
+           scroll will wrap so if you are currently viewing a menu item starting with the letter b but need to view
+           an item starting with w, use the up arrow to scroll and wrap to the end. You may also hit the y key and
+           immediately hit the first letter of the secret you wish to locate. You will be "jumped" to that section
+           of the list. If you encounter a secret or path that your policy does not allow you to view you will see
+           a pop-up advising you of restricted access. You can hit your m key to return to the top level mounts and
+           select a new mount as needed. Hit q to quit.
+
+       Mounts:
+           From most screens hitting the 'm' key will navigate you back to the top level display to show mounts that
+           have been configured. You may then select a mount and browse and perform various functions. Keep in mind
+           each mount is a separate section so to switch you'll need to use the 'm' key. You can, from any mount 
+           configured search across mounts, if search is enabled and multiple mounts are configured.
+
+       Search:
+           By default vault-tui will index Vault into memory allowing for fast searching by keyword. Indexing must first
+           complete before searching is allowed. The indexing status is displayed in the header status bar and if you
+           enter 's' for search from any menu and find the indexing has not completed give it a minute and when the search
+           box appears you are ready to search. Search results are displayed in a selectable, scrollable menu. This
+           feature is a powerful means to locate duplicated or outdated secrets by name. If multiple mounts were enabled
+           at run time both will be indexed and search results displayed.
+
+       Write or Export Secret:
+           You may export or download a secret to /tmp/vault-tui/ on your laptop by first navigating to a secret such
+           that you are viewing that secret, then strike the 'w' key. This will download that secret allowing you
+           to edit the json offline which you can then copy and paste back using the add or edit methods
+           or perhaps use this feature to first back up a secret prior to making edits or deletion.
+
+       Edit Secrets:
+           You can browse your secret tree down to a specific secret and hit the e key to edit that secret using
+           an in-line editor. In edit mode, your screen will change color to signify that you are no longer in
+           view mode. Use your arrow keys to move about the edit screen. Once you are satisfied with your edit hit
+           ctrl-x to write the secret to Vault. You may edit or delete any part of a secret but your end result
+           must be valid json to write the secret back to Vault. The Vault API will reject malformed edits. You may
+           first wish to hit the 'w' key prior to editing to download that secret, allowing you to restore it should
+           that be necessary. If your edited secret fails json validation you will be returned to your secret to 
+           try again.
+
+       Add Secrets:
+           You can add new secrets to Vault. From the browse screen navigate down the path to where you want the new
+           secret added. For example, using your arrow keys navigate right to secret/davetest/dev-gke. Once there hit
+           the a (add) key. You will be prompted to create the secret name with the present path pre-filled for you to
+           help avoid errors. Name the secret and you will be taken into editor mode where the full path is displayed.
+           Confirm this is correct then using your arrow keys to navigate and delete key to delete, perform your edits.
+           When done hit ctrl-x to write that change to Vault. If you want to cancel this new secret hit ctrl-c from
+           within edit mode.
+
+       Delete Secrets:
+           Like adding a secret, you must first use your arrow keys to navigate to the path where the secret you wish to
+           delete, resides. If I intend to delete secret/davetest/dev-gke/bad_secret I would navigate to the path
+           secret/davetest/dev-gke where I see my secret listed. There, I strike the 'd' key for delete. A dialogue will
+           pop up with the current path pre-set for you, asking you to fill in the name of the secret to delete. The
+           intent is to be explicit and limit errors. Double-check the path + secret you entered are correct then hit enter.
+           The secret will be deleted and you will be returned to the top level. If you are the extra cautious type you might
+           first view the secret to be deleted then strike the 'w' key to download the secret to your laptop first such that
+           you can restore it if need be. Restoring may involve navigating back to the path of that secret then using the add
+           feature and pasting in the previous secret. You are not able currently to restore or rollback a deleted secret
+           under KVv2 mounts so you may wish to use the write feature to back that secret up before deleting.
+
+       Rollback Secret:
+           Under a KVv2 mount it is possible to roll back an edited secret. Currently there is support for rolling back to 
+           the previous version only. To rollback select the secret you want to revert by navigating to that secret in view 
+           mode. Hit the 'r' key for rollback and you will be asked to confirm your rollback to the previous version. 
+           Click 'y' to do so or 'n' to back out. If you click 'y' your secret will be reverted and displayed. You can 
+           again roll that secret back by repeating the process, if need be. If you deleted a secret you
+           are not able to roll that back as the secret and all metadata were deleted.
+
+       Token Lookup:
+           From just about any screen you can hit the 't' key and a pop-up will appear displaying the metadata about your
+           token. This has helpful info such as time issued, time to expire, group membership and your login.

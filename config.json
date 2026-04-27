@@ -1,0 +1,9 @@
+{
+  "mounts": ["secret/", "helm/"],
+  "environments": [
+    "https://vault.example.com",
+    "https://vault.dev.example.com"
+  ],
+  "default_mount": "secret/",
+  "export_dir": "/tmp/vault-tui"
+}

@@ -1,0 +1,24 @@
+services:
+  vault-tui:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: vault-tui
+    image: vault-tui
+    stdin_open: true 
+    tty: true
+    environment:
+      VAULT_TUI_CONFIG: /etc/vault-tui/config.json
+      # Match volume mount so tokens and configure cache persist (not cwd-relative .vault).
+      VAULT_TUI_STATE_DIR: /.vault
+      # Optional: pass from the host shell into the container (export before `docker compose run`).
+      VAULT_ADDR: ${VAULT_ADDR:-}
+      VAULT_TOKEN: ${VAULT_TOKEN:-}
+    entrypoint: ["python3", "-m", "vault_tui"]
+    volumes:
+      - /tmp/vault-tui:/tmp/vault-tui
+      - vault-tui-vault:/.vault
+      # edit config.json before first run.
+      - ./config.json:/etc/vault-tui/config.json:ro
+volumes:
+  vault-tui-vault: {}
